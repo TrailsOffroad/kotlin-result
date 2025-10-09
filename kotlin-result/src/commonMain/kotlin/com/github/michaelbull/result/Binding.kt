@@ -4,11 +4,14 @@ import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 
 /**
- * Calls the specified function [block] with [BindingScope] as its receiver and returns its [Result].
+ * Calls the specified function [block] with [BindingScope] as its receiver and returns its
+ * [Result].
  *
- * When inside a [binding] block, the [bind][BindingScope.bind] function is accessible on any [Result]. Calling the
- * [bind][BindingScope.bind] function will attempt to unwrap the [Result] and locally return its [value][Ok.value]. If
- * the [Result] is an [Err], the binding block will terminate with that bind and return that failed-to-bind [Err].
+ * When inside a binding [block], the [bind][BindingScope.bind] function is accessible on any
+ * [Result]. Calling the [bind][BindingScope.bind] function will attempt to unwrap the [Result]
+ * and locally return its [value][Result.value].
+ *
+ * If a [bind][BindingScope.bind] returns an error, the [block] will terminate immediately.
  *
  * Example:
  * ```
@@ -24,19 +27,19 @@ import kotlin.contracts.contract
  */
 public inline fun <V, E> binding(crossinline block: BindingScope<E>.() -> V): Result<V, E> {
     contract {
-        callsInPlace(block, InvocationKind.EXACTLY_ONCE)
+        callsInPlace(block, InvocationKind.AT_MOST_ONCE)
     }
 
     return with(BindingScopeImpl<E>()) {
         try {
             Ok(block())
-        } catch (ex: BindException) {
+        } catch (_: BindingException) {
             result!!
         }
     }
 }
 
-internal expect object BindException : Exception
+public expect object BindingException : Exception
 
 public interface BindingScope<E> {
     public fun <V> Result<V, E>.bind(): V
@@ -52,7 +55,7 @@ internal class BindingScopeImpl<E> : BindingScope<E> {
             is Ok -> value
             is Err -> {
                 this@BindingScopeImpl.result = this
-                throw BindException
+                throw BindingException
             }
         }
     }
