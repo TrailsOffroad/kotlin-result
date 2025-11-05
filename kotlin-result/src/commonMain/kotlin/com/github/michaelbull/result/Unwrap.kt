@@ -23,15 +23,6 @@ public fun <V, E> Result<V, E>.unwrap(): V {
     }
 }
 
-@Deprecated("Use lazy-evaluating variant instead", ReplaceWith("expect { message }"))
-public infix fun <V, E> Result<V, E>.expect(message: String): V {
-    contract {
-        returns() implies (this@expect is Ok<V>)
-    }
-
-    return expect { message }
-}
-
 /**
  * Unwraps a [Result], yielding the [value][Ok.value].
  *
@@ -68,15 +59,6 @@ public fun <V, E> Result<V, E>.unwrapError(): E {
         is Ok -> throw UnwrapException("called Result.unwrapError on an Ok value $value")
         is Err -> error
     }
-}
-
-@Deprecated("Use lazy-evaluating variant instead", ReplaceWith("expectError { message }"))
-public infix fun <V, E> Result<V, E>.expectError(message: String): E {
-    contract {
-        returns() implies (this@expectError is Err<E>)
-    }
-
-    return expectError { message }
 }
 
 /**

@@ -55,15 +55,6 @@ public infix fun <V, E> Result<V, E>.getOr(default: V): V {
     }
 }
 
-@Deprecated("Use getOrElse instead", ReplaceWith("getOrElse { default() }"))
-public inline infix fun <V, E> Result<V, E>.getOr(default: () -> V): V {
-    contract {
-        callsInPlace(default, InvocationKind.AT_MOST_ONCE)
-    }
-
-    return getOrElse { default() }
-}
-
 /**
  * Returns the [error][Err.error] if this [Result] is [Err], otherwise [default].
  *
@@ -77,15 +68,6 @@ public infix fun <V, E> Result<V, E>.getErrorOr(default: E): E {
         is Ok -> default
         is Err -> error
     }
-}
-
-@Deprecated("Use getOrElse instead", ReplaceWith("getErrorOrElse { default() }"))
-public inline infix fun <V, E> Result<V, E>.getErrorOr(default: () -> E): E {
-    contract {
-        callsInPlace(default, InvocationKind.AT_MOST_ONCE)
-    }
-
-    return getErrorOrElse { default() }
 }
 
 /**
