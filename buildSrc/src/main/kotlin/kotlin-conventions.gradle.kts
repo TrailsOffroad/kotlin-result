@@ -1,17 +1,26 @@
-import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootExtension
-import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
+import org.jetbrains.kotlin.gradle.internal.config.AnalysisFlags.optIn
+import org.jetbrains.kotlin.gradle.internal.platform.wasm.WasmPlatforms.wasmJs
+import org.jetbrains.kotlin.gradle.plugin.KotlinJsCompilerType
 
 plugins {
     kotlin("multiplatform")
 }
 
 kotlin {
-    jvmToolchain(8)
+    compilerOptions {
+        optIn.add("kotlin.contracts.ExperimentalContracts")
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
 
-    jvm()
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JVM_1_8)
+        }
+    }
 
-    js(IR) {
+    js(KotlinJsCompilerType.IR) {
         browser()
         nodejs()
     }
@@ -28,6 +37,7 @@ kotlin {
     macosArm64()
     iosSimulatorArm64()
     iosX64()
+    iosArm64()
 
     /* https://kotlinlang.org/docs/native-target-support.html#tier-2 */
 
@@ -43,8 +53,6 @@ kotlin {
     tvosX64()
     tvosArm64()
 
-    iosArm64()
-
     /* https://kotlinlang.org/docs/native-target-support.html#tier-3 */
 
     androidNativeArm32()
@@ -57,12 +65,6 @@ kotlin {
     watchosDeviceArm64()
 
     sourceSets {
-        all {
-            languageSettings.apply {
-                optIn("kotlin.contracts.ExperimentalContracts")
-            }
-        }
-
         commonTest {
             dependencies {
                 implementation(kotlin("test"))
@@ -84,17 +86,11 @@ kotlin {
 }
 
 tasks.withType<Jar> {
+    manifest {
+        attributes(mapOf("SPDX-License-Identifier" to "ISC"))
+    }
+
     from(rootDir.resolve("LICENSE")) {
         into("META-INF")
     }
-}
-
-/* https://youtrack.jetbrains.com/issue/KT-63014/Running-tests-with-wasmJs-in-1.9.20-requires-Chrome-Canary#focus=Comments-27-8321383.0-0 */
-rootProject.the<NodeJsRootExtension>().apply {
-    nodeVersion = "21.0.0-v8-canary202309143a48826a08"
-    nodeDownloadBaseUrl = "https://nodejs.org/download/v8-canary"
-}
-
-rootProject.tasks.withType<KotlinNpmInstallTask> {
-    args.add("--ignore-engines")
 }
